@@ -1,0 +1,32 @@
+<!-- templates/partials/footer.html -->
+<div class="input-container">
+    <form method="post" action="{% url 'adicionar_mensagem' chat_principal.id %}" class="input-form" id="chatFormFooter">
+        {% csrf_token %}
+        <textarea 
+            name="texto" 
+            id="messageInputFooter"
+            placeholder="Pergunte algo..." 
+            class="message-input"
+            rows="1"
+            onInput="this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'"
+            required
+        ></textarea>
+        <button type="submit" class="send-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7 11L12 6L17 11M12 18V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+    </form>
+</div>
+
+<script>
+const textareaFooter = document.getElementById('messageInputFooter');
+const formFooter = document.getElementById('chatFormFooter');
+
+textareaFooter.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault(); // impede a quebra de linha
+        formFooter.submit(); // envia o formulário
+    }
+});
+</script>

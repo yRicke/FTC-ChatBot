@@ -1,0 +1,55 @@
+<!-- templates/register.html -->
+ {% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar - FTC DECODE Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body style="display:block;">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo"><img src="{% static 'images/rvplogo.png' %}" style="width: 5rem;" alt="R"></div>
+                <h1 class="auth-title">Criar Conta</h1>
+                <p class="auth-subtitle">Acesse o FTC DECODE ChatBot</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="error-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Usuário</label>
+                    <input type="text" name="username" class="form-input" placeholder="Escolha um nome de usuário" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Senha</label>
+                    <input type="password" name="password" class="form-input" placeholder="Crie uma senha segura" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    Criar Conta
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p class="auth-text">
+                    Já tem uma conta? 
+                    <a href="{% url 'login' %}" class="auth-link">Fazer login</a>
+                </p>
+                <p class="auth-text" style="margin-top: 1rem; font-size: 0.8rem;">
+                    Team Riverpollo #26963 • FTC DECODE 2024-25
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

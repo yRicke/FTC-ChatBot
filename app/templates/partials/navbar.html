@@ -1,0 +1,118 @@
+{% load static %}
+<!-- templates/partials/navbar.html -->
+<aside class="sidebar">
+    <a href="{% url 'index' %}" style="text-decoration: none; color: inherit;">
+        <div class="sidebar-header">
+            <div class="sidebar-logo"><img src="{% static 'images/rvplogo.png' %}" style="width: 3.4rem;" alt="R"></div>
+            <div>
+                <div class="sidebar-title">FTC DECODE</div>
+                <div style="font-size: 0.75rem; color: var(--riverpollo-text-muted);">Riverpollo #26963</div>
+            </div>
+        </div>
+    </a>
+
+    <nav class="sidebar-nav">
+        {% for chat in chats %}
+        <div class="nav-item {% if chat.id == request.resolver_match.kwargs.chat_id|default:'' %}active{% endif %}">
+            <a href="{% url 'chat' chat.id %}" class="nav-link">
+                <span class="chat-name" id="chat-name-{{ chat.id }}">{{ chat.nome|default:"Chat sem nome" }}</span>
+                <div class="chat-actions">
+                    <button type="button" class="action-btn edit-chat-btn" data-chat-id="{{ chat.id }}">✏️</button>
+                    <form method="post" action="{% url 'excluir_chat' chat.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn"
+                            onclick="return confirm('Excluir este chat?')">🗑️</button>
+                    </form>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <div class="nav-item">
+            <span style="padding: 0.75rem; color: var(--riverpollo-text-muted); font-size: 0.9rem;">
+                Nenhum chat ainda
+            </span>
+        </div>
+        {% endfor %}
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="{% url 'index' %}" class="btn btn-primary">
+            <span>+</span>
+            Novo Chat
+        </a>
+        <a href="{% url 'logout' %}" class="btn btn-secondary">
+            Sair
+        </a>
+    </div>
+</aside>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+
+        document.querySelectorAll('.edit-chat-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const chatId = this.dataset.chatId;
+                const span = document.getElementById(`chat-name-${chatId}`);
+                if (!span) return;
+
+                const currentName = span.innerText.trim();
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = currentName;
+                input.className = 'chat-name-input';
+
+                span.replaceWith(input);
+                input.focus();
+
+                // Auto-ajuste de largura
+                input.style.width = (currentName.length + 2) + "ch";
+
+                // Salvar ao sair ou pressionar Enter
+                function save() {
+                    const newName = input.value.trim();
+                    if (newName && newName !== currentName) {
+                        fetch(`/editar_chat/${chatId}/`, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': csrfToken,
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                            body: `novo_nome=${encodeURIComponent(newName)}`
+                        }).then(() => {
+                            const newSpan = document.createElement('span');
+                            newSpan.id = `chat-name-${chatId}`;
+                            newSpan.className = 'chat-name';
+                            newSpan.innerText = newName;
+                            input.replaceWith(newSpan);
+                        }).catch(() => {
+                            alert('Erro ao renomear chat');
+                            const revert = document.createElement('span');
+                            revert.id = `chat-name-${chatId}`;
+                            revert.className = 'chat-name';
+                            revert.innerText = currentName;
+                            input.replaceWith(revert);
+                        });
+                    } else {
+                        const revert = document.createElement('span');
+                        revert.id = `chat-name-${chatId}`;
+                        revert.className = 'chat-name';
+                        revert.innerText = currentName;
+                        input.replaceWith(revert);
+                    }
+                }
+
+                input.addEventListener('blur', save);
+                input.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Enter') {
+                        ev.preventDefault();
+                        save();
+                    }
+                });
+            });
+        });
+    });
+</script>

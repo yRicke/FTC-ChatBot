@@ -1,0 +1,204 @@
+<!-- templates/chat.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Chat - FTC DECODE{% endblock %}
+
+{% block content %}
+<div class="messages-container">
+    {% for msg in mensagens %}
+    <!-- Mensagem do usuário -->
+    <div class="message user" data-msg-id="{{ msg.id }}">
+        <div class="message-row">
+            <div class="message-bubble" id="bubble-{{ msg.id }}">
+                {{ msg.texto }}
+            </div>
+            <div class="message-actions">
+                <button type="button" class="action-btn edit-btn" data-msg-id="{{ msg.id }}">✏️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resposta da IA -->
+    <div class="message bot">
+        <div class="message-bubble" id="resposta-mensagem-{{ msg.id }}">
+            {% if not msg.resposta %}
+            <div class="typing-indicator">
+                <span></span><span></span><span></span>
+            </div>
+            {% else %}
+            {{ msg.resposta|linebreaks }}
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-card">
+            <h2>Como posso ajudar?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">📚</span>
+                    <div class="feature-title">Manual DECODE</div>
+                    <div class="feature-desc">Tire dúvidas sobre regras e regulamentos</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🤖</span>
+                    <div class="feature-title">Estratégias</div>
+                    <div class="feature-desc">Discuta táticas e abordagens para competição</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">⚙️</span>
+                    <div class="feature-title">Mecânica</div>
+                    <div class="feature-desc">Ajuda com montagem e programação</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% include 'partials/footer.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Função para converter markdown simples para HTML
+    function parseMarkdown(text) {
+        return text
+            // Negrito: **texto** ou __texto__
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/__(.*?)__/g, '<strong>$1</strong>')
+            // Itálico: *texto* ou _texto_
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/_(.*?)_/g, '<em>$1</em>')
+            // Código inline: `código`
+            .replace(/`(.*?)`/g, '<code>$1</code>')
+            // Links: [texto](url)
+            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+            // Quebras de linha
+            .replace(/\n\n/g, '<br>');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const messagesContainer = document.querySelector('.messages-container');
+
+        if (!messagesContainer) return;
+
+        // Garante que o container tenha overflow scroll
+        messagesContainer.style.overflowY = 'auto';
+        messagesContainer.style.maxHeight = '88vh'; // Ajuste conforme precisar
+
+        // Função para scrollar suavemente para o final
+        function scrollToBottom(force = false) {
+            const atBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight < 50;
+            if (force || atBottom) {
+                messagesContainer.scrollTo({
+                    top: messagesContainer.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // Scroll inicial
+        scrollToBottom(true);
+
+        // Processa mensagens já existentes com markdown
+        document.querySelectorAll('.message.bot .message-bubble').forEach(bubble => {
+            if (!bubble.querySelector('.typing-indicator') && bubble.innerHTML.trim()) {
+                bubble.innerHTML = parseMarkdown(bubble.innerHTML);
+            }
+        });
+
+        // Stream de respostas da IA
+        {% for msg in mensagens %}
+        {% if not msg.resposta %}
+        (function (msgId) {
+            fetch(`/stream_resposta_chat/${msgId}`)
+                .then(response => {
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder('utf-8');
+                    const container = document.getElementById(`resposta-mensagem-${msgId}`);
+                    container.innerHTML = '';
+                    let accumulatedText = '';
+
+                    function processStream({ done, value }) {
+                        if (done) {
+                            // Renderiza o texto final com markdown
+                            container.innerHTML = parseMarkdown(accumulatedText);
+                            scrollToBottom(true);
+                            return;
+                        }
+                        const text = decoder.decode(value);
+                        accumulatedText += text;
+                        
+                        // Renderiza o texto acumulado com markdown durante o streaming
+                        container.innerHTML = parseMarkdown(accumulatedText);
+                        scrollToBottom();
+                        return reader.read().then(processStream);
+                    }
+
+                    return reader.read().then(processStream);
+                })
+                .catch(() => {
+                    document.getElementById(`resposta-mensagem-${msgId}`).innerHTML =
+                        '<span style="color: var(--riverpollo-orange);">Erro ao carregar resposta</span>';
+                });
+        })({{ msg.id }})vis;
+    {% endif %}
+    {% endfor %}
+
+    // Edição inline permanece igual
+    messagesContainer.addEventListener('click', function (e) {
+        if (!e.target.classList.contains('edit-btn')) return;
+
+        const btn = e.target;
+        const msgId = btn.dataset.msgId;
+        const bubble = document.getElementById(`bubble-${msgId}`);
+        if (bubble.querySelector('form')) return;
+
+        const currentText = bubble.innerText;
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.action = `/editar_mensagem/${msgId}/`;
+        form.className = 'edit-form';
+        form.innerHTML = `
+            <input type="hidden" name="csrfmiddlewaretoken" value="${csrfToken}">
+            <textarea name="novo_texto" class="edit-message-textarea">${currentText}</textarea>
+            <div class="edit-buttons">
+                <button type="submit" class="action-btn save-btn">💾</button>
+                <button type="button" class="action-btn cancel-btn">❌</button>
+            </div>
+        `;
+
+        // Esconde o botão de edição
+        btn.style.display = 'none';
+
+        bubble.innerHTML = '';
+        bubble.appendChild(form);
+
+        const textarea = form.querySelector('.edit-message-textarea');
+        const messagearea = form.querySelector('.edit-message-textarea');
+        textarea.focus();
+
+        // joga o cursor no final
+        const length = textarea.value.length;
+        textarea.setSelectionRange(length, length);
+
+        // auto-ajusta altura
+        textarea.style.height = 'auto';
+        textarea.style.height = textarea.scrollHeight + 'px';
+
+        form.querySelector('.cancel-btn').addEventListener('click', () => {
+            bubble.innerHTML = currentText;
+        });
+        form.querySelector('.cancel-btn').addEventListener('click', () => {
+            bubble.innerHTML = currentText;
+            btn.style.display = 'inline'; // volta a mostrar o lápis
+        });
+    });
+});
+
+</script>
+{% endblock %}
