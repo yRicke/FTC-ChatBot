@@ -110,41 +110,41 @@
         });
 
         // Stream de respostas da IA
-        {% for msg in mensagens %}
+    {% for msg in mensagens %}
         {% if not msg.resposta %}
-        (function (msgId) {
-            fetch(`/stream_resposta_chat/${msgId}`)
-                .then(response => {
-                    const reader = response.body.getReader();
-                    const decoder = new TextDecoder('utf-8');
-                    const container = document.getElementById(`resposta-mensagem-${msgId}`);
-                    container.innerHTML = '';
-                    let accumulatedText = '';
+            (function (msgId) {
+                fetch(`/stream_resposta_chat/${msgId}`)
+                    .then(response => {
+                        const reader = response.body.getReader();
+                        const decoder = new TextDecoder('utf-8');
+                        const container = document.getElementById(`resposta-mensagem-${msgId}`);
+                        container.innerHTML = '';
+                        let accumulatedText = '';
 
-                    function processStream({ done, value }) {
-                        if (done) {
-                            // Renderiza o texto final com markdown
+                        function processStream({ done, value }) {
+                            if (done) {
+                                // Renderiza o texto final com markdown
+                                container.innerHTML = parseMarkdown(accumulatedText);
+                                scrollToBottom(true);
+                                return;
+                            }
+                            const text = decoder.decode(value);
+                            accumulatedText += text;
+                            
+                            // Renderiza o texto acumulado com markdown durante o streaming
                             container.innerHTML = parseMarkdown(accumulatedText);
-                            scrollToBottom(true);
-                            return;
+                            scrollToBottom();
+                            return reader.read().then(processStream);
                         }
-                        const text = decoder.decode(value);
-                        accumulatedText += text;
-                        
-                        // Renderiza o texto acumulado com markdown durante o streaming
-                        container.innerHTML = parseMarkdown(accumulatedText);
-                        scrollToBottom();
-                        return reader.read().then(processStream);
-                    }
 
-                    return reader.read().then(processStream);
-                })
-                .catch(() => {
-                    document.getElementById(`resposta-mensagem-${msgId}`).innerHTML =
-                        '<span style="color: var(--riverpollo-orange);">Erro ao carregar resposta</span>';
-                });
-        })({{ msg.id }})vis;
-    {% endif %}
+                        return reader.read().then(processStream);
+                    })
+                    .catch(() => {
+                        document.getElementById(`resposta-mensagem-${msgId}`).innerHTML =
+                            '<span style="color: var(--riverpollo-orange);">Erro ao carregar resposta</span>';
+                    });
+            })({{ msg.id }});
+        {% endif %}
     {% endfor %}
 
     // Edição inline permanece igual
