@@ -10,10 +10,11 @@ from django.shortcuts import get_object_or_404
 
 # Create your views here.
 
-@login_required(login_url='login')
 def index(request):
     # organiza os chats do usuario em ordem decrescente de id (mais recentes primeiro)
-    chats = Chat.listar_chats(request.user)
+    chats = []
+    if request.user.is_authenticated:
+        chats.append(Chat.listar_chats(request.user))
     return render(request, 'index.html', {'chats': chats})
 
 # AUTENTICAÇÃO
@@ -137,8 +138,6 @@ def stream_resposta_chat(request, mensagem_id):
             if resposta_chunks:
                 mensagem.resposta = ''.join(resposta_chunks)
                 mensagem.save()
-                print(Mensagem.listar_mensagem_resposta(chat))
-
 
     response = StreamingHttpResponse(generate())
     response['Cache-Control'] = 'no-cache'
