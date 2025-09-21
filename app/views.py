@@ -12,9 +12,7 @@ from django.shortcuts import get_object_or_404
 
 def index(request):
     # organiza os chats do usuario em ordem decrescente de id (mais recentes primeiro)
-    chats = []
-    if request.user.is_authenticated:
-        chats.append(Chat.listar_chats(request.user))
+    chats = Chat.listar_chats(request.user)
     return render(request, 'index.html', {'chats': chats})
 
 # AUTENTICAÇÃO
