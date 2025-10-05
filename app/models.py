@@ -9,10 +9,10 @@ class Chat(models.Model):
     nome = models.CharField(max_length=100)
 
     @classmethod
-    def criar_chat(cls, user, nome, mensagem):
+    def criar_chat(cls, user, nome, mensagem, temporada):
         chat = cls(user=user, nome=nome)
         chat.save()
-        Mensagem.adicionar_mensagem(chat, mensagem)
+        Mensagem.adicionar_mensagem(chat, mensagem, temporada)
         return chat
     
     @classmethod
@@ -41,10 +41,11 @@ class Mensagem(models.Model):
     texto = models.TextField()
     resposta = models.TextField(blank=True, null=True)
     timestamp = models.DateTimeField(auto_now=True)
+    temporada = models.CharField(max_length=50, default='default')
 
     @classmethod
-    def adicionar_mensagem(cls, chat, texto):
-        mensagem = cls(chat=chat, texto=texto, resposta=None, timestamp=models.DateTimeField(auto_now_add=True))
+    def adicionar_mensagem(cls, chat, texto, temporada):
+        mensagem = cls(chat=chat, texto=texto, resposta=None, timestamp=models.DateTimeField(auto_now_add=True), temporada=temporada)
         mensagem.save()
         return mensagem
     

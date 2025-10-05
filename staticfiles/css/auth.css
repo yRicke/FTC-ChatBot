@@ -26,7 +26,6 @@
 .auth-logo {
     width: 48px;
     height: 48px;
-    background: var(--riverpollo-orange);
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -101,7 +100,7 @@
 }
 
 .auth-link:hover {
-    color: #d73c56;
+    color: #843cd7;
 }
 
 .auth-text {

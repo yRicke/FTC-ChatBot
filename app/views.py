@@ -12,7 +12,10 @@ from django.shortcuts import get_object_or_404
 
 def index(request):
     # organiza os chats do usuario em ordem decrescente de id (mais recentes primeiro)
-    chats = Chat.listar_chats(request.user)
+    if not request.user.is_authenticated:
+        chats = []
+    else:
+        chats = Chat.listar_chats(request.user)
     return render(request, 'index.html', {'chats': chats})
 
 # AUTENTICAÇÃO
@@ -56,9 +59,10 @@ def logout_view(request):
 def criar_chat(request):
     if request.method == 'POST':
         primeira_mensagem = request.POST['primeira_mensagem']
+        temporada = request.POST['temporada']
         if primeira_mensagem:
             nome = gerar_nome_chat(primeira_mensagem)
-            Chat.criar_chat(request.user, nome, primeira_mensagem)
+            Chat.criar_chat(request.user, nome, primeira_mensagem, temporada)
             return redirect('chat', chat_id=Chat.objects.latest('id').id)
         messages.error(request, 'Mensagem vazia')
         return redirect('index')
@@ -95,9 +99,10 @@ def excluir_chat(request, chat_id):
 def adicionar_mensagem(request, chat_id):
     if request.method == 'POST':
         texto = request.POST['texto']
+        temporada = request.POST['temporada']
         chat = Chat.get_chat(chat_id, request.user)
         if chat and texto:
-            Mensagem.adicionar_mensagem(chat, texto)
+            Mensagem.adicionar_mensagem(chat, texto, temporada)
             return redirect('chat', chat_id=chat.id)
         messages.error(request, 'Chat não encontrado ou mensagem vazia')
         return redirect('chat', chat_id=chat.id if chat else 'index')
@@ -129,7 +134,7 @@ def stream_resposta_chat(request, mensagem_id):
 
     def generate():
         try:
-            for chunk in gerar_resposta(chat):
+            for chunk in gerar_resposta(chat, temporada=mensagem.temporada):
                 resposta_chunks.append(chunk)
                 yield chunk
         finally:

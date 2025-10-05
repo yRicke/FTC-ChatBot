@@ -7,12 +7,12 @@
     --riverpollo-secondary: #16213e;
     --riverpollo-accent: #0f3460;
     --riverpollo-orange: #fa6400;
-    
+
     /* Text Colors */
     --riverpollo-text: #ffffff;
     --riverpollo-text-muted: #a0a9ba;
     --riverpollo-light: #f5f7fa;
-    
+
     /* UI Elements */
     --riverpollo-border: #2d3748;
     --riverpollo-hover: #2a2d47;
@@ -342,31 +342,22 @@ body {
 }
 
 /* Message Input Styles */
-.message-input {
-    flex: 1;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--riverpollo-border);
-    border-radius: 12px;
+.message-input-container-footer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     background: var(--riverpollo-primary);
-    color: var(--riverpollo-text);
-    font-size: 0.95rem;
-    resize: none;
-    outline: none;
-    transition: border-color 0.2s ease;
-    line-height: 1.5;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--riverpollo-border) transparent;
-    min-height: 4rem;
-    max-height: 6rem;
+    border: 2px solid var(--riverpollo-border);
+    border-radius: 16px;
+    padding: 1rem;
+    transition: all 0.3s ease;
+    width: 100%;
 }
 
-.message-input:focus {
+.message-input-container-footer:focus-within {
     border-color: var(--riverpollo-orange);
-}
-
-.message-input::placeholder {
-    color: var(--riverpollo-text-muted);
+    box-shadow: 0 0 0 4px rgba(233, 69, 96, 0.1);
 }
 
 /* Enhanced Message Input Container */
@@ -393,12 +384,13 @@ body {
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
+    align-content: center;
     resize: none;
     outline: none;
     font-family: inherit;
     font-size: 0.95rem;
     line-height: 1.5;
-    max-height: 10;
+    max-height: 10rem;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--riverpollo-border) transparent;
@@ -479,7 +471,7 @@ body {
     border: 1px solid var(--riverpollo-border);
     border-radius: 16px;
     padding: 3rem;
-    max-width: 500px;
+    max-width: 50rem;
     width: 100%;
 }
 
@@ -634,10 +626,14 @@ body {
 }
 
 @keyframes typing {
-    0%, 60%, 100% {
+
+    0%,
+    60%,
+    100% {
         transform: translateY(0);
         opacity: 0.4;
     }
+
     30% {
         transform: translateY(-10px);
         opacity: 1;
@@ -699,10 +695,10 @@ body {
 
 .mobile-menu-btn:hover {
     background: var(--riverpollo-hover);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); 
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
 }
 
-.sidebar.open ~ .mobile-menu-btn {
+.sidebar.open~.mobile-menu-btn {
     transform: translateX(calc(260px + 0rem));
 }
 
@@ -731,17 +727,17 @@ body {
 
 .hamburger span:nth-child(1) {
     top: 4px;
-    box-shadow: 0 1px 3px rgb(0, 0, 1); 
+    box-shadow: 0 1px 3px rgb(0, 0, 1);
 }
 
 .hamburger span:nth-child(2) {
     top: 11px;
-    box-shadow: 0 1px 3px rgb(0, 0, 1); 
+    box-shadow: 0 1px 3px rgb(0, 0, 1);
 }
 
 .hamburger span:nth-child(3) {
     top: 18px;
-    box-shadow: 0 1px 3px rgb(0, 0, 1); 
+    box-shadow: 0 1px 3px rgb(0, 0, 1);
 }
 
 .hamburger.open span:nth-child(1) {
@@ -782,6 +778,56 @@ body {
    MEDIA QUERIES - RESPONSIVE DESIGN
    ======================================== */
 
+/* Season Select Styles */
+.season-select {
+    background: var(--riverpollo-primary);
+    border: 1px solid var(--riverpollo-border);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    color: var(--riverpollo-text);
+    font-size: 0.7rem;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.3s ease;
+    width: 100%;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a0a9ba' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+    max-width: 7rem;
+}
+
+.season-select:hover {
+    border-color: var(--riverpollo-orange);
+    background-color: var(--riverpollo-secondary);
+}
+
+.season-select:focus {
+    border-color: var(--riverpollo-orange);
+    box-shadow: 0 0 0 3px rgba(250, 100, 0, 0.1);
+}
+
+.season-select option {
+    background: var(--riverpollo-primary);
+    color: var(--riverpollo-text);
+    padding: 0.75rem;
+}
+
+.season-select option:hover {
+    background: var(--riverpollo-accent);
+}
+
+.disclaimer-text {
+    text-align: center;
+    color: var(--riverpollo-text-muted);
+    font-size: 0.8rem;
+    margin-top: 0.75rem;
+    line-height: 1;
+}
+
+
 /* Hide mobile menu button on desktop */
 @media (min-width: 769px) {
     .mobile-menu-btn {
@@ -791,43 +837,45 @@ body {
 
 /* Mobile Styles */
 @media (max-width: 768px) {
+
     /* Show mobile header */
     .mobile-header {
         display: flex;
     }
-    
+
     /* Adjust empty state padding */
     .empty-state {
         padding: 0rem;
     }
-    
+
     /* Mobile sidebar behavior */
     .sidebar {
         transform: translateX(-100%);
         transition: transform 0.3s ease;
         z-index: 1000;
     }
-    
+
     .sidebar.open {
         transform: translateX(0);
     }
-    
+
     /* Remove sidebar margin from main content */
     .main-content {
         margin-left: 0;
     }
-    
+
     /* Adjust message width */
     .message {
         max-width: 85%;
     }
-    
+
     /* Mobile messages container */
     .messages-container {
         padding: 1rem;
-        padding-bottom: 80px; /* Space for fixed input */
+        padding-bottom: 80px;
+        /* Space for fixed input */
     }
-    
+
     /* Fixed input container for mobile */
     .input-container {
         position: fixed;
@@ -840,20 +888,20 @@ body {
         display: flex;
         justify-content: center;
     }
-    
+
     /* Mobile empty card */
     .empty-card {
         padding: 2rem;
         margin: 1rem;
     }
-    
+
     /* Mobile features grid */
     .features-grid {
         grid-template-columns: 1fr;
         gap: 1rem;
     }
 
-    .edit-message-textarea{
+    .edit-message-textarea {
         min-width: 17rem;
         min-height: 14rem;
     }
