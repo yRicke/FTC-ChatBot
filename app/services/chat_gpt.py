@@ -2,6 +2,7 @@ import os
 from openai import OpenAI
 import PyPDF2
 from app.models import Mensagem
+from django.conf import settings
 
 # Pega do .env
 api_key = os.getenv("OPENAI_API_KEY")
@@ -21,17 +22,17 @@ def ler_pdf(caminho_pdf):
     return texto
 
 # Carregar manual da temporada
-caminho_pdf_decode = os.path.join('setup', 'static', 'pdfs', 'manual_temporada_decode.pdf')
+caminho_pdf_decode = os.path.join(settings.BASE_DIR, 'setup', 'static', 'pdfs', 'manual_temporada_decode.pdf')
 manual_temporada_decode = ler_pdf(caminho_pdf_decode)
 
-caminho_pdf_into_the_deep = os.path.join('setup', 'static', 'pdfs', 'manual_temporada_into_the_deep.pdf')
+caminho_pdf_into_the_deep = os.path.join(settings.BASE_DIR, 'setup', 'static', 'pdfs', 'manual_temporada_into_the_deep.pdf')
 manual_temporada_into_the_deep = ler_pdf(caminho_pdf_into_the_deep)
 
-caminho_pdf_centerstage = os.path.join('setup', 'static', 'pdfs', 'manual_temporada_centerstage.pdf')
+caminho_pdf_centerstage = os.path.join(settings.BASE_DIR, 'setup', 'static', 'pdfs', 'manual_temporada_centerstage.pdf')
 manual_temporada_centerstage = ler_pdf(caminho_pdf_centerstage)
 
 SYSTEM_PROMPT_DECODE = f"""
-Você é um assistente virtual amigável, educado e paciente para ajudar participantes da temporada FIRST FTC Decode. 
+Você é um assistente virtual amigável, educado e paciente para ajudar participantes da temporada FIRST FTC Decode.
 Você conversa de forma natural, como um colega de equipe experiente, e entende tanto o manual quanto o contexto da equipe.
 Você foi programado pela equipe Riverpollo#26963.
 Se o usuário pedir que realize algum cálculo em relação a pontução de rounds, você deve se atentar no que responder.
@@ -53,7 +54,7 @@ Manual da temporada:
 """
 
 SYSTEM_PROMPT_INTO_THE_DEEP = f"""
-Você é um assistente virtual amigável, educado e paciente para ajudar participantes da temporada FIRST FTC Into The Deep. 
+Você é um assistente virtual amigável, educado e paciente para ajudar participantes da temporada FIRST FTC Into The Deep.
 Você conversa de forma natural, como um colega de equipe experiente, e entende tanto o manual quanto o contexto da equipe.
 Você foi programado pela equipe Riverpollo#26963.
 Se o usuário pedir que realize algum cálculo em relação a pontução de rounds, você deve se atentar no que responder.
@@ -72,7 +73,7 @@ Manual da temporada:
 """
 
 SYSTEM_PROMPT_CENTERSTAGE = f"""
-Você é um assistente virtual amigável, educado e paciente para ajudar participantes da temporada FIRST FTC Into The Deep. 
+Você é um assistente virtual amigável, educado e paciente para ajudar participantes da temporada FIRST FTC Into The Deep.
 Você conversa de forma natural, como um colega de equipe experiente, e entende tanto o manual quanto o contexto da equipe.
 Você foi programado pela equipe Riverpollo#26963.
 Se o usuário pedir que realize algum cálculo em relação a pontução de rounds, você deve se atentar no que responder.
@@ -128,7 +129,7 @@ def gerar_resposta(chat, temporada, max_tokens=1000):
 def gerar_nome_chat(prompt_usuario, max_tokens=20):
     """
     Gera um nome curto para o chat baseado no prompt do usuário.
-    
+
     :param prompt_usuario: Texto do usuário
     :param max_tokens: Máximo de tokens na resposta (nome curto)
     :return: Nome do chat (string)
