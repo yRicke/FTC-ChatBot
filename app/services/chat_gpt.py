@@ -87,7 +87,7 @@ Regras importantes:
 6. O link do manual da temporada, caso perguntem, é: https://ftc-resources.firstinspires.org/ftc/archive
 
 Manual da temporada:
-{manual_temporada_into_the_deep}
+{manual_temporada_centerstage}
 """
 
 

@@ -11,10 +11,9 @@
                     <option value="centerstage">CENTERSTAGE</option>
                 </select>
             </div>
-            <textarea name="texto" id="messageInputFooter"
-                placeholder="Pergunte algo sobre a FTC..." class="form-input message-textarea"
-                rows="3" onInput="this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'"
-                required></textarea>
+            <textarea name="texto" id="messageInputFooter" placeholder="Pergunte algo sobre a FTC..."
+                class="form-input message-textarea" rows="3"
+                onInput="this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'" required></textarea>
             <button type="submit" class="send-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M7 11L12 6L17 11M12 18V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -27,6 +26,19 @@
 </div>
 
 <script>
+    const select = document.getElementById("seasonSelect");
+
+    // Ao carregar a página, restaura o valor salvo
+    const savedSeason = localStorage.getItem("selectedSeason");
+    if (savedSeason) {
+        select.value = savedSeason;
+    }
+
+    // Quando o usuário muda a seleção, salva no localStorage
+    select.addEventListener("change", function () {
+        localStorage.setItem("selectedSeason", this.value);
+    });
+    
     const textareaFooter = document.getElementById('messageInputFooter');
     const formFooter = document.getElementById('chatFormFooter');
 
