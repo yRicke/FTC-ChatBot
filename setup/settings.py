@@ -15,10 +15,12 @@ import os
 from dotenv import load_dotenv
 
 # Carregar o .env
-load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Caminho absoluto do .env (ao lado do manage.py)
 BASE_DIR = Path(__file__).resolve().parent.parent
+dotenv_path = os.path.join(BASE_DIR, '.env')
+load_dotenv(dotenv_path=dotenv_path)
 
 
 # Quick-start development settings - unsuitable for production
